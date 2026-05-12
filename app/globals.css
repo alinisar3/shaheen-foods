@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  /* This defines your Shaheen Foods colors for Tailwind v4 */
+  --color-brand-orange: #ff5722;
+  --color-brand-navy: #0f172a;
+  --color-brand-yellow: #ffd700;
+}
+
+/* Force high visibility for the whole site */
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+  margin: 0;
+  padding: 0;
+}
