@@ -1,29 +1,32 @@
 "use client";
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image'; // 1. Added Next.js Image import
 import { useRouter } from 'next/navigation';
 import { ShoppingCart, Search, Menu, X, ArrowRight } from 'lucide-react';
 import { useCart } from "@/app/CartContext";
 import { products } from '@/data/products';
 import { motion, AnimatePresence } from 'framer-motion';
 
+interface Product {
+  id: number;
+  name: string;
+  price: string;
+  category: string;
+  image: string;
+}
+
 export default function Navbar() {
   const { setCartOpen, cartCount } = useCart();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<any[]>([]);
   const router = useRouter();
 
-  useEffect(() => {
-    if (searchQuery.trim().length > 1) {
-      const filtered = products.filter(p => 
+  const suggestions: Product[] = searchQuery.trim().length > 1
+    ? products.filter(p => 
         p.name.toLowerCase().includes(searchQuery.toLowerCase())
-      ).slice(0, 5);
-      setSuggestions(filtered);
-    } else {
-      setSuggestions([]);
-    }
-  }, [searchQuery]);
+      ).slice(0, 5)
+    : [];
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +44,6 @@ export default function Navbar() {
   const closeSearch = () => {
     setIsSearchOpen(false);
     setSearchQuery("");
-    setSuggestions([]);
   };
 
   return (
@@ -67,11 +69,9 @@ export default function Navbar() {
         {/* 3. RIGHT SIDE: ACTIONS */}
         <div className="flex-1 flex items-center gap-2 sm:gap-4 justify-end h-full">
           
-          {/* FIXED: max-w-[300px] -> max-w-75 */}
           <div className="relative flex items-center justify-end flex-1 max-w-75 h-full">
             <AnimatePresence>
               {isSearchOpen && (
-                // FIXED: Changed top-[-8px] to top-0 h-full flex flex-col justify-center for perfect alignment
                 <div className="absolute right-0 top-0 h-full w-full flex flex-col justify-center z-50">
                   {/* Search Input Field */}
                   <motion.form 
@@ -106,13 +106,20 @@ export default function Navbar() {
                         <div className="p-3 border-b border-gray-50 bg-gray-50/50">
                             <span className="text-[9px] font-black uppercase text-gray-400 tracking-[0.2em]">Quick Suggestions</span>
                         </div>
-                        {suggestions.map((item) => (
+                        {suggestions.map((item: Product) => (
                           <div 
                             key={item.id}
                             onClick={() => handleSuggestionClick(item.name)}
                             className="flex items-center gap-4 p-3 hover:bg-brand-orange/5 cursor-pointer group transition-all"
                           >
-                            <img src={item.image} alt="" className="w-10 h-10 rounded-lg object-cover shadow-sm group-hover:scale-110 transition-transform" />
+                            {/* 2. FIXED: Replaced <img> with Next.js <Image /> */}
+                            <Image 
+                              src={item.image} 
+                              alt={item.name} 
+                              width={40} 
+                              height={40} 
+                              className="w-10 h-10 rounded-lg object-cover shadow-sm group-hover:scale-110 transition-transform" 
+                            />
                             <div className="flex-1">
                                 <h4 className="text-xs font-bold text-brand-navy group-hover:text-brand-orange transition-colors">{item.name}</h4>
                                 <p className="text-[10px] text-gray-400 font-medium">{item.category}</p>
